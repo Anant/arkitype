@@ -38,6 +38,12 @@ Arkitype is a systematic approach to building agents, agent fleets, and intellig
 
 ## Getting started
 
+### Bootstrap prompts
+
+To extract an Arkitype from an existing project in an AI builder, paste the prompt for your platform from [`.arkitype/prompts/`](./.arkitype/prompts/): [Lovable](./.arkitype/prompts/lovable.md), [Cursor](./.arkitype/prompts/cursor.md), [Claude Code](./.arkitype/prompts/claude-code.md), [Codex](./.arkitype/prompts/codex.md), [Replit](./.arkitype/prompts/replit.md) or [Bolt](./.arkitype/prompts/bolt.md). Each prompt writes the five Arkitype files plus `agent.local.md` to `.arkitype/` and is read-only: the agent adds only those files and leaves your app's code, dependencies and deploy config alone unless you ask otherwise.
+
+### Dev Container
+
 Open this repository in a Dev Container to get a ready-to-use environment with the [Claude Code](https://claude.com/claude-code) CLI preinstalled:
 
 1. Install [VS Code](https://code.visualstudio.com/), the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers), and Docker.
