@@ -33,7 +33,7 @@ err() { echo "FAIL: $*" >&2; fail=1; }
 # block is never closed (EOF reached inside the fence).
 block() {
   awk '/^```text$/ && !f {f=1; next}
-       f && /^```$/ {closed=1; exit}
+       f && /^```+[ \t]*$/ {closed=1; exit}
        f {print}
        END {exit (f && !closed) ? 1 : 0}' "$1"
 }

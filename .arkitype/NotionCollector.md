@@ -161,7 +161,7 @@ init
 explore
 1. Read all Sources rows, including Dead, normalized per the Dedupe rule. These are the excluded and already-known source URLs. Read Config `Excluded domains`.
 2. Search the web for places that publish items of the Config type on the Config topic. Use the "Where to look" hints for the item type. Prefer primary places (registries, official repos, maintained lists) over aggregators and listicles.
-3. Before fetching or proposing a candidate, parse its hostname (lowercase, without `www.`). Drop it if the hostname equals an excluded domain or is a subdomain of one (`example.org` excludes `example.org`, `blog.example.org`, and `example.org/resources`, but not `notexample.org`). Drop it if its normalized URL matches a Sources row.
+3. Before fetching or proposing a candidate, parse its hostname. Compare it with each excluded domain case-insensitively, keeping every label, including `www.`. Drop it if the hostname equals an excluded domain or is a subdomain of one (`example.org` excludes `example.org`, `blog.example.org`, and `example.org/resources`, but not `notexample.org`). Drop it if its normalized URL matches a Sources row.
 4. Open each remaining candidate to confirm it exists and actually lists items.
 5. Add up to `Sources per explore` new rows: Name, URL, Type, Seek method, Status = Proposed, Added by = Agent, and one line in Notes on why it is worth watching.
 6. Report what was added, and remind the user to set the ones they want to Active.
