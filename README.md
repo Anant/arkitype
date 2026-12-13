@@ -36,6 +36,12 @@ Archive is keeping a record of what's been done ( so that Manage is clean for op
 ![Arkitype:The easiest way to train AI](./.knowledge/assets/arkitype.cover.2.png)
 Arkitype is a systematic approach to building agents, agent fleets, and intelligent teams.
 
+## Start with one page
+
+The quickest way to use Arkitype is a one-page seed: 150 to 650 words that describe a whole system across the same layers, built from tools you already have, such as Notion, Todoist or Linkwarden. Paste one into any assistant that can call tools and it builds the system. See [`examples/one-page/`](./examples/one-page/) and [`.knowledge/arkitype.seed.md`](./.knowledge/arkitype.seed.md).
+
+For a ready-made copy-paste prompt, [`.arkitype/NotionCollector.md`](./.arkitype/NotionCollector.md) builds a reusable Notion collection harness for any topic.
+
 ## Getting started
 
 ### Bootstrap prompts
@@ -69,6 +75,7 @@ That installs the `arkitype` plugin: the `/arkitype:extract` codebase-extraction
 - `.arkitype/` contains the system architecture and related specifications.
 - `.manage/` contains day-to-day project and process work. Date-prefixed items use the `YYYY.MM.DD` format.
 - `.archive/` contains completed work in timestamped folders.
+- `examples/` contains worked Arkitypes: `examples/one-page/` holds one-page seeds you can paste into any assistant, and `examples/tekt.observer/` holds a full codebase extraction.
 
 This structure separates lasting knowledge, architectural decisions, active operations, and completed work so that each remains easy to find over the lifetime of the system.
 
