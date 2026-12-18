@@ -17,7 +17,14 @@ documents alone: https://github.com/Anant/arkitype
    https://raw.githubusercontent.com/Anant/arkitype/main/.arkitype/README.md
    If you cannot open links, stop and ask me to paste that file into the chat.
    Follow its Phase 0 (capability self-assessment), Phase 1 (exploration),
-   Phase 2 (output) and its Rules.
+   Phase 2 (output) and its Rules. Where the method conflicts with this
+   prompt, this prompt takes precedence:
+   - Read every `.arkitype/` path in the method as relative to the output
+     folder chosen in step 2 (`.arkitype/` or `arkitype/`), including the
+     Phase 0 draft of agent.local.md.
+   - Do not save screenshots or any other file beyond the six in step 4,
+     even if you can capture them. Record the resulting verification gap
+     (no visual reference for 04-interface.md) in agent.local.md.
 
 2. Output folder. Write every file into `.arkitype/` at the project root.
    If this platform cannot create or show a folder whose name starts with a

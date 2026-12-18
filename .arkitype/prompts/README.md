@@ -21,7 +21,7 @@ Copy-paste prompts that ask an AI builder to reverse-engineer an existing projec
 
 Every prompt uses the same core text; only the "Platform notes" at the end of each block differ.
 
-- **Method:** the agent reads [`.arkitype/README.md`](../README.md) (Phase 0 capability self-assessment, Phase 1 exploration, Phase 2 output, Rules). If it cannot open links, it asks you to paste that file.
+- **Method:** the agent reads [`.arkitype/README.md`](../README.md) (Phase 0 capability self-assessment, Phase 1 exploration, Phase 2 output, Rules). If it cannot open links, it asks you to paste that file. Where the method conflicts with the prompt, the prompt wins: method paths are read relative to the chosen output folder, and screenshots are skipped so the six-file cap holds, with the gap recorded in `agent.local.md`.
 - **Output folder:** `.arkitype/` at the project root. Fallback `arkitype/` only when the platform cannot create or show dot-folders, recorded in `agent.local.md`.
 - **Read-only guardrail:** the agent only adds or updates files inside the output folder. It does not modify application source, dependencies, environment or deploy configuration, or data, and does not install, migrate or deploy, unless you explicitly ask in the chat.
 - **Layers:** `00-arkitype.md`, `01-infrastructure.md`, `02-database.md`, `03-software.md`, `04-interface.md`, plus `agent.local.md`.

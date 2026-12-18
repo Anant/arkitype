@@ -61,11 +61,12 @@ Route on the user's wording. If no collection is named and more than one exists,
 
 Review is not a command. A human moves Items from Organized to Approved or Rejected, and Sources from Proposed to Active or Dead. The skill never does this for them, even if asked to "finish the pipeline". It tells them where the review view is.
 
-Every Run Starts the Same Way
+Every Run Except `init` Starts the Same Way
 1. Find the collection's home page. Use the link if given, otherwise search Notion for the name.
 2. Read the Config page.
 3. Read the live schema of Sources and Items. Use the property and option names exactly as they exist. Do not assume they match schema.md; the user may have renamed or added columns.
 4. Read the stage's section in stages.md, then run it.
+For `init`, go directly to its procedure in stages.md.
 Config is the user's to edit. Follow it over anything in the skill files.
 
 Rules
@@ -99,8 +100,9 @@ Config page: a plain list of `Key: value` lines so a person can edit it without 
 | Review criteria | What Organize should flag for the reviewer | None |
 | Sources per explore | Cap on new sources per Explore run | 8 |
 | Items per source per seek | Cap on new items per source per Seek run | 5 |
+| Excluded domains | Comma-separated hostnames Explore never proposes or fetches; each entry also covers its subdomains | None |
 
-The generated skill may add the user's other answers (excluded sources, review cadence, approvers) as extra Config keys. If a key is missing at run time, use the default and say so in the run report.
+The generated skill may add the user's other answers (review cadence, approvers) as extra Config keys. If a key is missing at run time, use the default and say so in the run report.
 
 Sources database:
 
@@ -116,7 +118,7 @@ Sources database:
 | Notes | text | |
 
 Source statuses: Proposed (found by Explore, Seek ignores it, set by Agent). Active (approved, Seek collects from it, set by Human). Paused (good source, skipped for now, set by Human). Dead (gone or useless, kept so Explore does not propose it again, set by Human).
-Seed sources the user gave at setup are added by `init` as Status = Active, Added by = Human: the person approved them by naming them, so this is their decision recorded, not the agent's. Excluded sources are added as Status = Dead so Explore never proposes them.
+Seed sources the user gave at setup are added by `init` as Status = Active, Added by = Human: the person approved them by naming them, so this is their decision recorded, not the agent's. Excluded sources (specific URLs) are added as Status = Dead so Explore never proposes them. Excluded whole domains go in Config `Excluded domains`, not in Sources.
 
 Items database, core properties the same for every collection:
 
@@ -153,23 +155,24 @@ init
 1. Ask the setup questions (pre-filled with the user's Step 1 answers; confirm rather than re-ask).
 2. Before creating anything, search Notion for an existing `<Topic> Collection` page. If one exists, stop and ask whether to reuse it. If reused, check it against the schema and repair missing properties, options, and views per the Repair rules instead of creating new databases.
 3. Create, in order: the home page titled `<Topic> Collection`, the Config page inside it, the Sources database, the Items database with the extra fields as columns, then the Pipeline and To review views.
-4. Add seed and excluded sources as described under Sources.
+4. Add seed and excluded sources as described under Sources, and write excluded domains to Config `Excluded domains`.
 5. Report the home page link and stop. Do not run Explore unless asked.
 
 explore
-1. Read all Sources rows, including Dead. These are the exclusion list.
+1. Read all Sources rows, including Dead, normalized per the Dedupe rule. These are the excluded and already-known source URLs. Read Config `Excluded domains`.
 2. Search the web for places that publish items of the Config type on the Config topic. Use the "Where to look" hints for the item type. Prefer primary places (registries, official repos, maintained lists) over aggregators and listicles.
-3. Open each candidate to confirm it exists and actually lists items.
-4. Add up to `Sources per explore` new rows: Name, URL, Type, Seek method, Status = Proposed, Added by = Agent, and one line in Notes on why it is worth watching.
-5. Report what was added, and remind the user to set the ones they want to Active.
+3. Before fetching or proposing a candidate, parse its hostname. Compare it with each excluded domain case-insensitively, keeping every label, including `www.`. Drop it if the hostname equals an excluded domain or is a subdomain of one (`example.org` excludes `example.org`, `blog.example.org`, and `example.org/resources`, but not `notexample.org`). Drop it if its normalized URL matches a Sources row.
+4. Open each remaining candidate to confirm it exists and actually lists items.
+5. Add up to `Sources per explore` new rows: Name, URL, Type, Seek method, Status = Proposed, Added by = Agent, and one line in Notes on why it is worth watching.
+6. Report what was added, and remind the user to set the ones they want to Active.
 Never set a source to Active.
 
 seek
 1. Query Sources where Status = Active. If none, say so and point to the Proposed rows.
 2. Load the URL of every existing Items row once, in every status, normalized per the Dedupe rule.
-3. For each source, open it and find up to `Items per source per seek` items matching Config `One item is`.
-4. Skip any item whose normalized URL is already in Items. Rejected rows count; do not collect them again.
-5. Create a row per new item: Name, URL, Type, Source (relation), Status = New, Collected at = today, and any extra fields that can be read directly from the page. Put the content in the page body per the item type.
+3. For each source, open it and scan items matching Config `One item is` until the source is exhausted or `Items per source per seek` new rows have been created for that source.
+4. Skip any item whose normalized URL is already in the loaded URL set. Rejected rows count; do not collect them again. Skipped duplicates do not count toward the cap.
+5. Create a row per new item: Name, URL, Type, Source (relation), Status = New, Collected at = today, and any extra fields that can be read directly from the page. Put the content in the page body per the item type. Immediately after creating the row, add its normalized URL to the loaded URL set so later items and sources in the same run dedupe against it.
 6. Set Last sought = today on each source processed.
 7. Report items added per source, items skipped as already present, and sources that could not be read. Suggest Paused for unreadable sources; do not change it.
 Leave Domain, Tags, and Summary empty. That is Organize's job.

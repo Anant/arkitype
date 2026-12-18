@@ -33,7 +33,7 @@ Todoist project `Link Review`: one task per link in review, assigned to the cura
 - Save: a person saves a link in Linkwarden `Inbox` (browser extension, mobile, or share sheet).
 - Sync (hourly): the assistant reads new `Inbox` links, skips URLs already in `Links`, adds a row with Status = Saved, writes a Summary from the page, and suggests a Topic from Taxonomy.
 - Queue: each new row gets a Todoist task for the curator, and the row moves to In review.
-- Review (human): the curator sets Approved or Rejected in Notion and closes the task. The assistant never does this.
+- Review (human): the curator sets Approved or Rejected in Notion and closes the task. On approval, the curator also sets `Approved on` to the date of the decision so the weekly digest can tell this week's approvals from earlier ones. The assistant never does this.
 - File: on Approved, move the link to `Library` with the Topic as a tag; on Rejected, move it to `Archive`. Rejected URLs are never re-added.
 - Digest (Friday): the assistant writes a Notion page `Digest YYYY.MM.DD` grouping the week's Approved links by Topic.
 

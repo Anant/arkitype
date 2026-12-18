@@ -29,8 +29,14 @@ required=(
 fail=0
 err() { echo "FAIL: $*" >&2; fail=1; }
 
-# Print the body of the single ```text block in a file.
-block() { awk '/^```text$/{f=1;next} /^```$/{if(f){exit}} f' "$1"; }
+# Print the body of the first ```text block in a file. Exits nonzero if the
+# block is never closed (EOF reached inside the fence).
+block() {
+  awk '/^```text$/ && !f {f=1; next}
+       f && /^```+[ \t]*$/ {closed=1; exit}
+       f {print}
+       END {exit (f && !closed) ? 1 : 0}' "$1"
+}
 # Print the core text: the block up to the platform notes.
 core() { block "$1" | awk '/^Platform notes for /{exit} {print}'; }
 
@@ -42,7 +48,10 @@ for p in "${platforms[@]}"; do
   n="$(grep -c '^```text$' "$f" || true)"
   [[ "$n" == 1 ]] || err "$p.md must have exactly one \`\`\`text block (found $n)"
 
-  b="$(block "$f")"
+  if ! b="$(block "$f")"; then
+    err "$p.md has an unclosed \`\`\`text block (no closing \`\`\` before end of file)"
+    continue
+  fi
   for s in "${required[@]}"; do
     grep -qF -- "$s" <<<"$b" || err "$p.md prompt is missing: $s"
   done
