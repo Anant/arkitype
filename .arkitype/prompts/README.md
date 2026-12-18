@@ -11,6 +11,15 @@ Copy-paste prompts that ask an AI builder to reverse-engineer an existing projec
 | Replit | [replit.md](./replit.md) |
 | Bolt | [bolt.md](./bolt.md) |
 
+## Agent starting point
+
+Two more prompts set up and use the shared agent starting point, the root [`AGENTS.md`](../../AGENTS.md) built from the [starter template](../AGENTS.template.md). They are not platform variants of the extraction prompt, so they do not share its core text.
+
+| Prompt | What it does |
+|---|---|
+| [agents-md.md](./agents-md.md) | Reads an existing repository and fills in `AGENTS.md` (commands, layout, conventions), read-only, with anything unconfirmed listed as open questions. Works in any agent. |
+| [devin.md](./devin.md) | Starts a Devin work session: read `AGENTS.md`, then `.manage/STATE.md`, claim a lane in `.manage/OWNERS.md`, branch from `dev`, open a PR to `dev`. |
+
 ## How to use
 
 1. Open the project you want to extract in the platform.
@@ -41,4 +50,4 @@ Keep the core text identical across all six files and change only the "Platform 
 bash .arkitype/prompts/validate.sh
 ```
 
-It fails if a prompt is missing the method link, the folder convention, the guardrail, any of the six files, or the closing questions, or if the core text differs between platforms.
+It fails if a prompt is missing the method link, the folder convention, the guardrail, any of the six files, or the closing questions, or if the core text differs between platforms. It also checks that `agents-md.md` and `devin.md` each have one copy-paste block with their required steps (and, for Devin, in the order `AGENTS.md` → `STATE.md` → `OWNERS.md` → PR to `dev`), that the template and the root `AGENTS.md` have the six required sections and the branch rules, and that every relative link in the root `AGENTS.md` resolves.
