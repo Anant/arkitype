@@ -70,3 +70,26 @@ The handoff letter from you to the regenerating agent. This file is environment-
 6. Verify completeness before finishing: walk the repository tree once more and confirm every route, table, integration, and component appears somewhere in the five files, and that `agent.local.md` accounts for every deviation and gap. The regenerating agent has only these files — if it isn't written down, it doesn't exist.
 
 When complete, list the files you created, summarize the open decisions you surfaced, and state your overall confidence in regeneration fidelity based on `verification_status`.
+
+## Agent starting point (`AGENTS.md`)
+
+This section describes a project convention, not a step of the extraction above. An extraction writes only the six files in `.arkitype/`; it does not create or change `AGENTS.md`.
+
+Every Arkitype project keeps one root `AGENTS.md` so that every agent (Devin, Cursor, Claude Code, Codex) and every person starts from the same place. Devin, Cursor and Codex load `AGENTS.md` automatically. If the project also keeps a `CLAUDE.md`, one of the two points to the other (for example, `CLAUDE.md` contains `@AGENTS.md`) so there is one source of truth.
+
+`AGENTS.md` is short and points to deeper material. It has six sections, in this order:
+
+```yaml
+agents_md:
+  start_here:      "CLAUDE.md if present, then .knowledge/, .arkitype/, .manage/STATE.md (claim ledger), .manage/OWNERS.md (path lock map)"
+  branch_and_pr:   "branch from dev; PRs to dev; never push or merge to main; do not merge your own PR; delete nothing unless told"
+  test_and_verify: "the exact commands that build, lint and test the repo, copied from its manifest or CI"
+  layout:          "top-level folders, one line each, with relative links that resolve"
+  conventions:     "naming, formatting and file conventions; no secrets"
+  open_questions:  "what could not be confirmed from the repository"
+```
+
+- **New project:** copy [`AGENTS.template.md`](./AGENTS.template.md) to the root as `AGENTS.md` and replace every `{{PLACEHOLDER}}`.
+- **Existing project:** paste the [AGENTS.md extraction prompt](./prompts/agents-md.md). It reads the repository and writes only `AGENTS.md`, listing anything it could not confirm as open questions.
+- **Devin:** start each session with [`prompts/devin.md`](./prompts/devin.md): read `AGENTS.md`, then `.manage/STATE.md`, claim a lane in `.manage/OWNERS.md`, branch from `dev`, open a PR to `dev`.
+- **Check:** `bash .arkitype/prompts/validate.sh` confirms the six sections and branch rules are present and that every relative link in `AGENTS.md` resolves. The `validate-prompts` workflow runs it on every PR that touches these files.
