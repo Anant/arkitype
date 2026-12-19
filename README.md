@@ -48,6 +48,10 @@ For a ready-made copy-paste prompt, [`.arkitype/NotionCollector.md`](./.arkitype
 
 To extract an Arkitype from an existing project in an AI builder, paste the prompt for your platform from [`.arkitype/prompts/`](./.arkitype/prompts/): [Lovable](./.arkitype/prompts/lovable.md), [Cursor](./.arkitype/prompts/cursor.md), [Claude Code](./.arkitype/prompts/claude-code.md), [Codex](./.arkitype/prompts/codex.md), [Replit](./.arkitype/prompts/replit.md) or [Bolt](./.arkitype/prompts/bolt.md). Each prompt writes the five Arkitype files plus `agent.local.md` to `.arkitype/` and is read-only: the agent adds only those files and leaves your app's code, dependencies and deploy config alone unless you ask otherwise.
 
+### Agent starting point: `AGENTS.md`
+
+Every agent (Devin, Cursor, Claude Code, Codex) starts from [`AGENTS.md`](./AGENTS.md): where the knowledge, architecture and live state are, the branch and PR rules (PRs to `dev`, never merge to `main`, delete nothing unless told), and the commands to verify a change. A new project copies [`.arkitype/AGENTS.template.md`](./.arkitype/AGENTS.template.md); an existing one pastes the [AGENTS.md extraction prompt](./.arkitype/prompts/agents-md.md) to fill it in read-only. Devin sessions start with [`.arkitype/prompts/devin.md`](./.arkitype/prompts/devin.md).
+
 ### Dev Container
 
 Open this repository in a Dev Container to get a ready-to-use environment with the [Claude Code](https://claude.com/claude-code) CLI preinstalled:

@@ -1,17 +1,11 @@
-name: Validate bootstrap prompts
+name: Validate prompts and AGENTS.md
 
+# No path filter: AGENTS.md links into most of the repository, so a change
+# anywhere can break a link. The check takes a few seconds.
 on:
   pull_request:
-    paths:
-      - ".arkitype/prompts/**"
-      - "README.md"
-      - ".github/workflows/validate-prompts.yml"
   push:
     branches: [main, dev]
-    paths:
-      - ".arkitype/prompts/**"
-      - "README.md"
-      - ".github/workflows/validate-prompts.yml"
 
 permissions:
   contents: read
