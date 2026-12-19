@@ -135,14 +135,27 @@ agents_required=(
   ".manage/"
   ".manage/STATE.md"
   ".manage/OWNERS.md"
+)
+branch_rules=(
+  'Branch from `dev`'
   'Open every PR against `dev`.'
+  'Never push to `main`'
   'never merge into `main`'
+  'Do not merge your own PR.'
   "Delete nothing"
 )
 
-# check_agents FILE: required sections in order, and the required pointers and rules.
+# Print the body of the "## Branch and PR rules" section of a file.
+branch_rules_section() {
+  awk '$0 == "## Branch and PR rules" {f=1; next}
+       f && /^## / {exit}
+       f {print}' "$1"
+}
+
+# check_agents FILE: required sections in order, the required pointers, and
+# the branch and PR rules inside the "## Branch and PR rules" section.
 check_agents() {
-  local f="$1" name="${1#"$root"/}" prev=0 s ln
+  local f="$1" name="${1#"$root"/}" prev=0 s ln rules
   for s in "${sections[@]}"; do
     ln="$(grep -nxF -- "$s" "$f" | head -1 | cut -d: -f1 || true)"
     if [[ -z "$ln" ]]; then err "$name is missing section: $s"; continue; fi
@@ -151,6 +164,10 @@ check_agents() {
   done
   for s in "${agents_required[@]}"; do
     grep -qF -- "$s" "$f" || err "$name is missing: $s"
+  done
+  rules="$(branch_rules_section "$f")"
+  for s in "${branch_rules[@]}"; do
+    grep -qF -- "$s" <<<"$rules" || err "$name is missing from ## Branch and PR rules: $s"
   done
 }
 
@@ -167,16 +184,102 @@ if [[ -f "$agents" ]]; then
   check_agents "$agents"
   grep -qF "{{" "$agents" && err "AGENTS.md still has {{PLACEHOLDER}} text"
   grep -qF "bash .arkitype/prompts/validate.sh" "$agents" || err "AGENTS.md does not list bash .arkitype/prompts/validate.sh under Test and verify"
-  # Every relative markdown link outside fenced code must resolve from the repo root.
+  # Every relative markdown link outside code (fenced, indented or inline)
+  # must resolve from the repo root. Covers inline links, with or without
+  # <angle brackets>, titles, ?query strings and #fragments, and
+  # reference-style links ([text][ref], [text][], [text] with [ref]: ...).
   links=0
+  if ! targets="$(python3 - "$agents" <<'PY'
+import re, sys
+from urllib.parse import unquote
+
+lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+
+# Drop fenced code blocks (``` or ~~~, closed by a fence of the same char
+# at least as long) and indented code blocks (4+ spaces after a blank line).
+out, fence, prev_blank, para = [], None, True, False
+for line in lines:
+    m = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+    if fence:
+        if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+            fence = None
+        prev_blank, para = False, False
+        continue
+    if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+        fence, prev_blank, para = m.group(1), False, False
+        continue
+    if not line.strip():
+        out.append(""); prev_blank, para = True, False
+        continue
+    if re.match(r"^( {4}|\t)", line) and not para and (prev_blank or (out and out[-1] is None)):
+        out.append(None); prev_blank = False
+        continue
+    out.append(line); prev_blank, para = False, True
+text = "\n".join(l for l in out if l is not None)
+
+# Blank out inline code spans (backticks closed by a run of the same length).
+text = re.sub(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", lambda m: " " * len(m.group(0)), text, flags=re.S)
+
+def unescape(s):
+    return re.sub(r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~])", r"\1", s)
+
+def norm(label):
+    return re.sub(r"\s+", " ", label).strip().casefold()
+
+TITLE = r"""(?:[ \t]*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^)\\]|\\.)*\)))?"""
+DEST = r"""(?:<(?P<ang>(?:[^<>\\\n]|\\.)*)>|(?P<bare>(?:[^\s()<>\\]|\\.|\((?:[^()\\]|\\.)*\))*))"""
+
+# Reference definitions: [label]: dest "title" (at most 3 leading spaces).
+defs = {}
+def take_def(m):
+    d = m.group("ang") if m.group("ang") is not None else m.group("bare")
+    defs.setdefault(norm(m.group("label")), d)
+    return ""
+text = re.sub(
+    r"^ {0,3}\[(?P<label>(?:[^\]\\\n]|\\.)+)\]:[ \t]*(?:\n[ \t]*)?" + DEST + TITLE + r"[ \t]*$",
+    take_def, text, flags=re.M)
+
+targets = []
+# Inline links and images: [text](dest "title")
+for m in re.finditer(r"\[(?:[^\[\]\\]|\\.|\[[^\[\]]*\])*\]\([ \t]*" + DEST + TITLE + r"[ \t]*\)", text):
+    targets.append(m.group("ang") if m.group("ang") is not None else m.group("bare"))
+    text = text[:m.start()] + " " * (m.end() - m.start()) + text[m.end():]
+# Reference links: [text][label], [text][] and shortcut [label].
+for m in re.finditer(r"!?\[(?P<text>(?:[^\[\]\\]|\\.)*)\](?:\[(?P<label>(?:[^\[\]\\]|\\.)*)\])?", text):
+    label = m.group("label")
+    if label is None:
+        # Shortcut form: only a link if a definition exists for it.
+        if norm(m.group("text")) not in defs:
+            continue
+        label = m.group("text")
+    elif not label.strip():
+        label = m.group("text")
+    key = norm(label)
+    if key in defs:
+        targets.append(defs[key])
+    else:
+        print(f"undefined:{label}")
+
+for t in targets:
+    t = unescape(t)
+    if re.match(r"^[A-Za-z][A-Za-z0-9+.\-]*:", t) or t.startswith("//") or t.startswith("#"):
+        continue
+    t = t.split("#", 1)[0].split("?", 1)[0]
+    t = unquote(t)
+    if t:
+        print(t)
+PY
+  )"; then
+    err "AGENTS.md link check could not run (python3 failed)"
+  fi
   while IFS= read -r target; do
-    target="${target%%#*}"
-    target="${target%% *}"
     [[ -z "$target" ]] && continue
-    case "$target" in http://*|https://*|mailto:*) continue ;; esac
+    case "$target" in
+      undefined:*) err "AGENTS.md reference link has no definition: [${target#undefined:}]"; continue ;;
+    esac
     links=$((links + 1))
     [[ -e "$root/$target" ]] || err "AGENTS.md link does not resolve: $target"
-  done < <(awk '/^```/{f=!f; next} !f' "$agents" | grep -oE '\]\([^)]+\)' | sed -E 's/^\]\((.*)\)$/\1/')
+  done <<<"$targets"
 else
   err "AGENTS.md is missing at the repository root"
 fi

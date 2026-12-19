@@ -44,7 +44,10 @@ You are starting a work session on an Arkitype project. Task: <task>
 7. Open a PR to dev. The PR body names the issue (Fixes #N), lists what
    changed, pastes the verification output, and ends with an
    `open_questions` list of anything you could not decide or confirm.
-   Update your line in .manage/STATE.md with the PR link.
+   If you recorded a claim in .manage/STATE.md, update your line there
+   with the PR link. If .manage/STATE.md or .manage/OWNERS.md did not
+   exist, do not create them; make sure the PR says which files are
+   missing and which lane I agreed with you.
 
 Platform notes for Devin:
 - Use your shell for git and the verification commands. Do not install
@@ -58,6 +61,10 @@ Platform notes for Devin:
 ## Check the result
 
 - The PR targets `dev`, not `main`, and names the issue.
-- The changed files all sit inside the lane claimed in `.manage/OWNERS.md`.
-- `.manage/STATE.md` has a line for the session with its branch and PR.
+- If a claim was recorded: the changed files all sit inside the lane
+  claimed in `.manage/OWNERS.md`, and `.manage/STATE.md` has a line for
+  the session with its branch and PR.
+- If `.manage/STATE.md` or `.manage/OWNERS.md` did not exist: neither file
+  was created, and the PR says which files are missing and which lane was
+  agreed with the owner.
 - The PR body includes the "Test and verify" output and an `open_questions` list.
